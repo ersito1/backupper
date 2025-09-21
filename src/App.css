@@ -1,0 +1,710 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+.App {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0;
+  /* Espacio arriba y abajo */
+  height: 100vh;
+  box-sizing: border-box;
+  /* Asegura que el padding no cause desbordamiento */
+  font-size: calc(10px + 2vmin);
+  color: #f0f0f0;
+  background-color: #282c34;
+  font-family: Inter;
+}
+
+.App-header {
+  font-size: 1rem;
+  background-color: #494e58;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 500px;
+  height: fit-content;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  margin-bottom: 20px;
+}
+
+.App-logo {
+  height: 60px;
+  pointer-events: none;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.block {
+  background-color: #494e58;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 90%;
+  /* Hacemos el ancho más responsivo */
+  max-width: 500px;
+  /* Mantenemos un ancho máximo */
+  flex: 1;
+  /* Permite que el bloque ocupe el espacio disponible */
+  overflow-y: auto;
+  /* ¡Aquí está la magia! Añade scroll solo a este bloque */
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  margin-bottom: 20px;
+  min-height: 0;
+  /* Necesario para que flexbox funcione correctamente con overflow */
+}
+
+/* Estilos para la barra de scroll (WebKit - Chrome, Safari) */
+.block::-webkit-scrollbar {
+  width: 8px;
+}
+
+.block::-webkit-scrollbar-track {
+  background: #3a3f4a;
+  border-radius: 10px;
+}
+
+.block::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 10px;
+}
+
+.top-controls {
+  display: flex;
+  justify-content: space-between;
+  width: 500px;
+  /* Ancho fijo para que coincida con el max-width del bloque */
+  margin-bottom: 10px;
+}
+
+.left-controls {
+  display: flex;
+  justify-content: flex-start;
+  /* Alineado a la izquierda */
+  flex-grow: 1;
+  /* Ocupa todo el espacio disponible, empujando al otro control */
+  gap: 10px;
+  align-items: center;
+}
+
+.sort-controls {
+  display: flex;
+  justify-content: flex-end;
+  /* Alineado a la derecha */
+  gap: 5px;
+}
+
+.view-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.view-controls button {
+  padding: 6px;
+  /* Padding para los botones con icono */
+  border: 1px solid #61dafb;
+  background: none;
+  color: #61dafb;
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s ease;
+  /* Añadido para consistencia */
+}
+
+.sort-controls button:not(.icon-button) {
+  background: none;
+  border: 1px solid #61dafb;
+  color: #61dafb;
+  padding: 4px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: all 0.2s ease;
+}
+
+.sort-controls button:not(.icon-button).active,
+.sort-controls button:not(.icon-button):hover,
+.view-controls button.active,
+.view-controls button:hover {
+  background: #61dafb;
+  color: #282c34;
+}
+
+.folder-info {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #3a3f4a;
+  padding: 12px 20px;
+  border-radius: 8px;
+  width: 90%;
+  flex-wrap: wrap;
+  /* Permite que la barra de progreso pase a la siguiente línea */
+  color: #f0f0f0;
+}
+
+/* --- Grid View Styles --- */
+.block.grid-view {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-content: flex-start;
+  gap: 10px;
+}
+
+.grid-view .folder-info {
+  flex-direction: column;
+  width: calc(33.33% - 7px);
+  /* 3 items por fila */
+  aspect-ratio: 1 / 1;
+  /* Proporción cuadrada */
+  padding: 0;
+  /* Eliminamos el padding para que la imagen ocupe todo */
+  justify-content: flex-end;
+  /* Alineamos el contenido en la parte inferior */
+  position: relative;
+  /* Necesario para posicionar los iconos */
+  overflow: hidden;
+  /* Oculta lo que se salga del borde redondeado */
+  background-size: cover;
+  background-position: center;
+}
+
+.grid-view .game-cover {
+  /* La imagen ahora es el fondo del .folder-info, así que ocultamos este div */
+  display: none;
+}
+
+.grid-view .info-and-actions {
+  /* Este contenedor ahora es una superposición con degradado */
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.grid-view .info-line {
+  /* Ocultamos la línea de información (nombre/peso) en la vista de cuadrícula */
+  display: none;
+}
+
+.grid-view .folder-name {
+  font-size: 0.9rem;
+  white-space: normal;
+  /* Permitimos que el texto ocupe varias líneas */
+  text-align: left;
+}
+
+.grid-view .folder-size {
+  font-size: 0.7rem;
+}
+
+.grid-view .actions-line {
+  justify-content: flex-end;
+  /* Alineamos los iconos a la derecha */
+  gap: 10px;
+}
+
+.grid-hover-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.grid-view .folder-info:hover .grid-hover-overlay {
+  opacity: 1;
+}
+
+.actions-line.icon-actions {
+  justify-content: space-around;
+  /* Espaciado para los iconos */
+}
+
+.action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+
+.game-cover {
+  width: 60px;
+  /* Hacemos la imagen un poco más grande */
+  height: 60px;
+  border-radius: 6px;
+  background-size: cover;
+  background-position: center;
+  margin-right: 15px;
+  flex-shrink: 0;
+  /* Evita que la imagen se encoja */
+}
+
+.info-and-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-grow: 1;
+  height: 100%;
+}
+
+.info-line,
+.actions-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.folder-name {
+  font-weight: bold;
+  font-size: 1rem;
+  /* Ajustamos el tamaño de fuente */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 15px;
+}
+
+.download-button {
+  background-color: #61dafb;
+  color: #282c34;
+  border: none;
+  border-radius: 5px;
+  padding: 8px 16px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.download-button:hover,
+.grid-view .download-button:hover {
+  background-color: #3ab4d3;
+}
+
+.delete-button {
+  background-color: #e74c3c;
+  /* Rojo */
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.grid-view .delete-button,
+.grid-view .download-button {
+  background-color: rgba(40, 44, 52, 0.7);
+  /* Fondo semitransparente */
+  color: #f0f0f0;
+  width: 32px;
+  height: 32px;
+}
+
+.actions-line .delete-button {
+  background-color: transparent;
+  color: #e74c3c;
+  width: auto;
+  height: auto;
+}
+
+.delete-button:hover {
+  background-color: #c0392b;
+  /* Rojo más oscuro */
+}
+
+.delete-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: 10px;
+}
+
+.spinner {
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  border-top: 4px solid #e74c3c;
+  /* Rojo */
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+
+.google-login-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #4285F4;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 20px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s, box-shadow 0.3s;
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.25);
+  margin-bottom: 20px;
+}
+
+.google-login-button:hover {
+  background-color: #357ae8;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.25);
+}
+
+.progress-bar-container {
+  width: 100%;
+  background-color: #555;
+  border-radius: 5px;
+  margin-top: 10px;
+  height: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-bar {
+  background-color: #61dafb;
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.2s ease-in-out;
+}
+
+.progress-bar-container span {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  line-height: 20px;
+  color: #282c34;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.modal-content {
+  background-color: #3a3f4a;
+  padding: 20px 30px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  width: 90%;
+  max-width: 400px;
+}
+
+.modal-content h3 {
+  margin-top: 0;
+  font-size: 1.2rem;
+  /* Reducimos el tamaño del título */
+  color: #f0f0f0;
+}
+
+.modal-content p {
+  color: #ccc;
+  font-size: 0.9rem;
+  /* Reducimos el tamaño del párrafo */
+}
+
+.modal-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.modal-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: opacity 0.2s;
+}
+
+.modal-button.confirm {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.modal-button.cancel {
+  background-color: #555;
+  color: #f0f0f0;
+}
+
+.modal-button:hover {
+  opacity: 0.8;
+}
+
+.cover-modal h3 {
+  font-size: 1.1rem;
+  /* Tamaño específico para el modal de portadas */
+  margin-bottom: 20px;
+}
+
+.cover-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+  max-height: 400px;
+  overflow-y: auto;
+  margin-bottom: 20px;
+  padding: 5px;
+  /* Pequeño padding para que las sombras no se corten */
+}
+
+/* Estilos para la barra de scroll (WebKit - Chrome, Safari) */
+.cover-results::-webkit-scrollbar {
+  width: 8px;
+}
+
+.cover-results::-webkit-scrollbar-track {
+  background: #3a3f4a;
+  border-radius: 10px;
+}
+
+.cover-results::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 10px;
+}
+
+.cover-results::-webkit-scrollbar-thumb:hover {
+  background: #666;
+}
+
+.cover-image-container {
+  height: 100px;
+  border-radius: 6px;
+  overflow: hidden;
+  /* Clave para que la imagen no se salga del contenedor */
+  cursor: pointer;
+}
+
+.cover-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cover-image-container:hover .cover-image {
+  transform: scale(1.05);
+}
+
+.spinner-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100px;
+  margin-bottom: 20px;
+}
+
+/* Reutilizamos el spinner de eliminación pero con el color principal */
+.spinner-container .spinner {
+  border-top-color: #61dafb;
+}
+
+/* Animaciones de entrada y salida */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.folder-info.fade-in {
+  opacity: 0;
+  /* Empieza invisible para que la animación funcione */
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.folder-info.fade-out {
+  animation: fadeOut 0.5s ease-out forwards;
+}
+
+.search-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.search-input {
+  flex-grow: 1;
+  padding: 8px 12px;
+  border: 1px solid #555;
+  background-color: #282c34;
+  color: #f0f0f0;
+  border-radius: 5px;
+  font-size: 0.9rem;
+}
+
+.search-button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 5px;
+  background-color: #61dafb;
+  color: #282c34;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.search-button:hover {
+  background-color: #3ab4d3;
+}
+
+.cover-image-container.selected {
+  border: 3px solid #61dafb;
+  box-shadow: 0 0 15px rgba(97, 218, 251, 0.7);
+}
+
+.restore-path-input {
+  position: relative;
+  /* Necesario para posicionar el label */
+  margin-top: 20px;
+  width: 100%;
+}
+
+.restore-path-input label {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  font-size: 0.9rem;
+  color: #aaa;
+  pointer-events: none;
+  /* Permite hacer clic a través del label */
+  transition: all 0.2s ease-out;
+  background-color: #3a3f4a;
+  /* Mismo color que el fondo del modal */
+  padding: 0 5px;
+}
+
+.restore-path-input input {
+  width: 100%;
+  box-sizing: border-box;
+  /* Asegura que el padding no afecte el ancho total */
+  padding: 10px 12px;
+  border-radius: 4px;
+  border: 1px solid #555;
+  background-color: transparent;
+  /* Hacemos el fondo transparente */
+  color: #fff;
+  font-size: 0.9em;
+  transition: border-color 0.2s ease;
+}
+
+/* Estilos para cuando el input está enfocado o tiene contenido */
+.restore-path-input input:focus,
+.restore-path-input input:not(:placeholder-shown) {
+  border-color: #61dafb;
+  outline: none;
+}
+
+.restore-path-input input:focus+label,
+.restore-path-input input:not(:placeholder-shown)+label {
+  top: -8px;
+  /* Mueve el label hacia arriba */
+  font-size: 0.75rem;
+  /* Encoge el label */
+  color: #61dafb;
+  /* Cambia el color del label */
+}
+
+.input-hint {
+  font-size: 0.8em;
+  color: #888;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.google-login-button.secondary {
+  background-color: #6c757d;
+}
+
+.google-login-button.secondary:hover {
+  background-color: #5a6268;
+}
+
+.action-button.icon-button {
+  background-color: #6c757d;
+  width: 42px;
+  height: 42px;
+  border-radius: 5px;
+}
